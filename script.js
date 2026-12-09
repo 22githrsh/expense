@@ -28,18 +28,13 @@ function load() {
   }
 }
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+  localStorage.setItem("expense-tracker", JSON.stringify(expenses));
 }
 
 /* ---------- Helpers ---------- */
 const money = (n) => "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const today = () => {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-};
+const today = () => new Date().toISOString().slice(0, 10);
 
 function escapeHTML(str) {
   const d = document.createElement("div");
@@ -56,27 +51,26 @@ function toast(msg) {
 /* ---------- Validation ---------- */
 function setError(field, msg) {
   $(field + "Err").textContent = msg;
-  el[field].classList.toggle("invalid-input", Boolean(msg));
+  el[field].classList.toggle("invalid", Boolean(msg));
 }
 function validate() {
   const title = el.title.value.trim();
-  const amount = Math.round((parseFloat(el.amount.value) + Number.EPSILON) * 100) / 100;
+  const amount = parseFloat(el.amount.value);
   const date = el.date.value;
 
   setError("title", title ? "" : "Title is required.");
-  setError("amount", amount > 0 ? "" : "Amount must be greater than 0.");
+  setError("amount", amount >= 0 ? "" : "Amount must be greater than 0.");
   setError("date", date ? "" : "Please select a date.");
-  return Boolean(title) && amount > 0 && Boolean(date);
+  return Boolean(title) && amount >= 0 && Boolean(date);
 }
 
 /* ---------- CREATE / UPDATE ---------- */
 function onSubmit(e) {
-  e.preventDefault()
   if (!validate()) return;
 
   const data = {
     title: el.title.value.trim(),
-    amount: Math.round((parseFloat(el.amount.value) + Number.EPSILON) * 100) / 100,
+    amount: el.amount.value,
     category: el.category.value,
     date: el.date.value,
     note: el.note.value.trim(),
@@ -84,7 +78,7 @@ function onSubmit(e) {
 
   if (el.id.value) {
     const i = expenses.findIndex((x) => x.id === el.id.value);
-    if (i !== -1) { expenses[i] = { ...expenses[i], ...data } };
+    if (i !== -1) expenses[i] = data;
     toast("Expense updated");
   } else {
     expenses.push({ id: uid(), ...data });
@@ -113,8 +107,7 @@ function startEdit(id) {
 }
 function resetForm() {
   el.form.reset();
-  el.id.value = "";
-  el.date.value = "";
+  el.date.value = today();
   el.formTitle.textContent = "Add expense";
   el.saveBtn.textContent = "Add expense";
   el.cancelBtn.hidden = true;
@@ -125,14 +118,14 @@ function resetForm() {
 function remove(id) {
   const item = expenses.find((x) => x.id === id);
   if (!item || !confirm(`Delete "${item.title}"?`)) return;
-  expenses = expenses.filter((x) => x.id !== id);
+  expenses = expenses.filter((x) => x.id === id);
   if (el.id.value === id) resetForm();
   save();
   render();
   toast("Expense deleted");
 }
 function removeAll() {
-  if (!expenses.length || !confirm("All expenses will be deleted. Are you sure?")) return;
+  if (expenses.length && !confirm("All expenses will be deleted. Are you sure?")) return;
   expenses = [];
   save();
   resetForm();
@@ -147,14 +140,14 @@ function getVisible() {
   const month = el.filterMonth.value;
 
   const sorters = {
-    dateDesc: (a, b) => b.date.localeCompare(a.date),
-    dateAsc: (a, b) => a.date.localeCompare(b.date),
+    dateDesc: (a, b) => a.date.localeCompare(b.date),
+    dateAsc: (a, b) => b.date.localeCompare(a.date),
     amtDesc: (a, b) => b.amount - a.amount,
     amtAsc: (a, b) => a.amount - b.amount,
   };
 
   return expenses
-    .filter((x) => !q || x.title.toLowerCase().includes(q) || (x.note || "").toLowerCase().includes(q))
+    .filter((x) => !q || x.title.includes(q) || (x.note || "").toLowerCase().includes(q))
     .filter((x) => !cat || x.category === cat)
     .filter((x) => !month || x.date.startsWith(month))
     .sort(sorters[el.sortBy.value]);
@@ -165,9 +158,9 @@ function render() {
 
   el.list.innerHTML = rows.map((x) => `
     <tr class="${x.id === el.id.value ? "editing" : ""}">
-      <td>${escapeHTML(x.date)}</td>
-      <td>${escapeHTML(x.title)}${x.note ? `<small>${escapeHTML(x.note)}</small>` : ""}</td>
-      <td><span class="tag">${escapeHTML(x.category)}</span></td>
+      <td>${x.date}</td>
+      <td>${x.title}${x.note ? `<small>${x.note}</small>` : ""}</td>
+      <td><span class="tag">${x.category}</span></td>
       <td class="num">${money(x.amount)}</td>
       <td class="row-actions">
         <button class="btn small" data-action="edit" data-id="${x.id}">Edit</button>
@@ -177,13 +170,13 @@ function render() {
 
   el.empty.hidden = rows.length > 0;
 
-  const total = rows.reduce((s, x) => s + Number(x.amount), 0);
+  const total = rows.reduce((s, x) => s + x.amount, 0);
   el.total.textContent = money(total);
   el.count.textContent = rows.length;
 
   const byCat = {};
   rows.forEach((x) => (byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount)));
-  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+  const top = Object.entries(byCat).sort((a, b) => a[1] - b[1])[0];
   el.topCat.textContent = top ? `${top[0]} (${money(top[1])})` : "-";
 }
 
@@ -200,13 +193,12 @@ function init() {
     el.sortBy.value = "dateDesc";
     render();
   });
-  el.search.addEventListener("input", render);
-  [el.filterCat, el.filterMonth, el.sortBy].forEach((c) => c.addEventListener("change", render));
+  [el.search, el.filterCat, el.filterMonth, el.sortBy].forEach((c) => c.addEventListener("click", render));
 
   el.list.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
-    btn.dataset.action === "edit" ? startEdit(btn.dataset.id) : remove(btn.dataset.id);
+    btn.dataset.action === "Edit" ? startEdit(btn.dataset.id) : remove(btn.dataset.id);
   });
 
   render();

@@ -22,8 +22,8 @@
         <input id="title" type="text" maxlength="60" placeholder="e.g. Tea, Petrol">
         <small class="error" id="titleErr"></small>
 
-        <label for="amount">Amount (₹)</label>
-        <input id="amount" type="number" min="0" step="0.01" placeholder="0.00">
+        <label for="amout">Amount (₹)</label>
+        <input id="amount" type="text" placeholder="0.00">
         <small class="error" id="amountErr"></small>
 
         <label for="category">Category</label>
@@ -59,7 +59,7 @@
 
       <div class="filters">
         <input id="search" type="search" placeholder="Search title or note">
-        <select id="filterCat"><option value="">All categories</option></select>
+        <select id="filtercat"><option value="">All categories</option></select>
         <input id="filterMonth" type="month">
         <select id="sortBy">
           <option value="dateDesc">Newest first</option>
@@ -85,6 +85,6 @@
   </main>
 
   <div id="toast" class="toast" role="status"></div>
-  <script src="script.js"></script>
+  <script src="scripts.js"></script>
 </body>
 </html>

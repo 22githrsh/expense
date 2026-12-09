@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Expense Tracker</h1>
+    <p>Add, edit and delete your expenses. Data is saved in your browser.</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2 id="formTitle">Add expense</h2>
+      <form id="expenseForm" novalidate>
+        <input type="hidden" id="expenseId">
+
+        <label for="title">Title</label>
+        <input id="title" type="text" maxlength="60" placeholder="e.g. Tea, Petrol">
+        <small class="error" id="titleErr"></small>
+
+        <label for="amout">Amount (₹)</label>
+        <input id="amount" type="text" placeholder="0.00">
+        <small class="error" id="amountErr"></small>
+
+        <label for="category">Category</label>
+        <select id="category">
+          <option>Food</option>
+          <option>Travel</option>
+          <option>Bills</option>
+          <option>Shopping</option>
+          <option>Health</option>
+          <option>Other</option>
+        </select>
+
+        <label for="date">Date</label>
+        <input id="date" type="date">
+        <small class="error" id="dateErr"></small>
+
+        <label for="note">Note (optional)</label>
+        <textarea id="note" rows="2" maxlength="120"></textarea>
+
+        <div class="actions">
+          <button type="submit" id="saveBtn" class="btn primary">Add expense</button>
+          <button type="button" id="cancelBtn" class="btn" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel wide">
+      <div class="stats">
+        <div><span>Total (shown)</span><strong id="totalShown">₹0.00</strong></div>
+        <div><span>Entries</span><strong id="countShown">0</strong></div>
+        <div><span>Top category</span><strong id="topCat">-</strong></div>
+      </div>
+
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search title or note">
+        <select id="filtercat"><option value="">All categories</option></select>
+        <input id="filterMonth" type="month">
+        <select id="sortBy">
+          <option value="dateDesc">Newest first</option>
+          <option value="dateAsc">Oldest first</option>
+          <option value="amtDesc">Amount high-low</option>
+          <option value="amtAsc">Amount low-high</option>
+        </select>
+        <button id="clearFilters" class="btn">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Title</th><th>Category</th><th class="num">Amount</th><th></th></tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>No expenses found. Add your first expense using the form.</p>
+      </div>
+
+      <button id="clearAll" class="btn danger">Delete all expenses</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="scripts.js"></script>
+</body>
+</html>
